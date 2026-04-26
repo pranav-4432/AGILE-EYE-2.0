@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGILE-EYE 2.0 | Deep-Tech Edge Intelligence</title>
+    
+    <!-- Tailwind CSS (CDN for quick single-page deployment) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'deep': '#0B0F19',
+                        'deep-lighter': '#131A2A',
+                        'neon-cyan': '#00F0FF',
+                        'thermal-orange': '#FF5A00',
+                    },
+                    backgroundImage: {
+                        'grid-pattern': "linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* ── Grid Background ── */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-position: center top;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
+        }
+
+        /* ── Glass HUD Panels ── */
+        .glass-hud {
+            background: rgba(19, 26, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+        .glow-cyan { 
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.15), inset 0 0 10px rgba(0, 240, 255, 0.05); 
+            border-color: rgba(0, 240, 255, 0.3); 
+        }
+        .glow-orange { 
+            box-shadow: 0 0 20px rgba(255, 90, 0, 0.15), inset 0 0 10px rgba(255, 90, 0, 0.05); 
+            border-color: rgba(255, 90, 0, 0.3); 
+        }
+
+        /* ── Terminal Scrollbar ── */
+        .terminal-scroll::-webkit-scrollbar { width: 4px; }
+        .terminal-scroll::-webkit-scrollbar-track { background: transparent; }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        /* ── Reveal Animations ── */
+        .reveal-sharp {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-sharp.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ── Typing Decode Animation ── */
+        .decode-text {
+            visibility: hidden; /* Hidden until observer triggers */
+        }
+        .decode-text.active {
+            visibility: visible;
+        }
+
+        /* ── Button Glitch Hover ── */
+        .btn-tech {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-tech::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
+            transition: all 0.4s ease;
+        }
+        .btn-tech:hover::before { left: 100%; }
+        
+        /* ── Blinking Cursor ── */
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="antialiased selection:bg-neon-cyan selection:text-deep">
+
+    <!-- ═══ FIXED BACKGROUND ═══ -->
+    <div class="fixed inset-0 z-0 bg-grid-pattern bg-grid pointer-events-none"></div>
+    
+    <!-- ═══ AMBIENT GLOWS ═══ -->
+    <div class="fixed top-[-20%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-neon-cyan/5 blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-20%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-thermal-orange/5 blur-[120px] pointer-events-none z-0"></div>
+
+    <!-- ═══ NAVIGATION ═══ -->
+    <nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-deep/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center">
+                    <span class="text-neon-cyan font-mono font-bold text-sm">AE</span>
+                </div>
+                <span class="font-bold tracking-tight text-white/90">AGILE-EYE<span class="text-neon-cyan">_</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 font-mono text-xs font-medium text-white/50 uppercase tracking-widest">
+                <a href="#architecture" class="hover:text-neon-cyan transition-colors">Architecture</a>
+                <a href="#telemetry" class="hover:text-neon-cyan transition-colors">Telemetry</a>
+                <a href="#edge-nodes" class="hover:text-neon-cyan transition-colors">Edge Nodes</a>
+            </div>
+            <button class="font-mono text-xs font-bold text-deep bg-neon-cyan px-4 py-2 rounded hover:bg-white transition-colors">
+                INITIATE_
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══ HERO SECTION (SPLIT SCREEN HUD) ═══ -->
+    <main class="relative z-10 pt-32 pb-20 min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Left: Hero Copy -->
+            <div class="lg:col-span-7 flex flex-col items-start">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 mb-8">
+                    <div class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-neon-cyan">System Online // Edge Compute Active</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter leading-[1.1] mb-6">
+                    Industrial AI <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-blue-500">
+                        At The Edge.
+                    </span>
+                </h1>
+                
+                <p class="text-lg text-white/60 font-light max-w-xl mb-10 leading-relaxed">
+                    Deploy multi-modal sensor fusion directly to remote wind turbines. AGILE-EYE 2.0 processes LDV, Thermal, and Ultrasonic data locally—transmitting only lightweight JSON anomalies over low-bandwidth networks.
+                </p>
+                
+                <div class="flex flex-wrap gap-4 font-mono text-sm">
+                    <a href="#architecture" class="btn-tech bg-white/5 border border-white/10 hover:border-neon-cyan/50 text-white px-6 py-3 rounded flex items-center gap-2">
+                        <span>Deploy_Pipeline</span>
+                        <svg class="w-4 h-4 text-neon-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                    <a href="#" class="btn-tech bg-transparent border border-white/10 hover:bg-white/5 text-white/70 px-6 py-3 rounded">
+                        View Documentation
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Live HUD / Terminal -->
+            <div class="lg:col-span-5 relative w-full max-w-md mx-auto lg:mx-0">
+                
+                <!-- Main Terminal Window -->
+                <div class="glass-hud glow-cyan rounded-xl overflow-hidden flex flex-col h-[400px]">
+                    <!-- Terminal Header -->
+                    <div class="h-8 bg-black/40 border-b border-white/5 flex items-center px-4 justify-between">
+                        <div class="flex gap-2">
+                            <div class="w-2.5 h-2.5 rounded-full bg-white/20"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-white/20"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-white/20"></div>
+                        </div>
+                        <span class="font-mono text-[10px] text-white/40 uppercase">edge-node-alpha-07</span>
+                    </div>
+                    <!-- Terminal Body -->
+                    <div class="p-4 font-mono text-xs leading-relaxed text-neon-cyan/80 flex-1 overflow-y-auto terminal-scroll" id="terminal-output">
+                        <div class="text-white/40 mb-2">> INITIALIZING AGILE-EYE 2.0 KERNEL...</div>
+                        <div class="text-white/40 mb-2">> LOADING TENSORRT ENGINES [YOLOv11]... OK</div>
+                        <div class="text-white/40 mb-4">> ESTABLISHING SCADA TELEMETRY LINK... OK</div>
+                    </div>
+                </div>
+
+                <!-- Floating HUD elements -->
+                <div class="absolute -right-8 top-12 glass-hud glow-orange rounded-lg p-3 w-40 hidden md:block">
+                    <div class="font-mono text-[9px] text-white/50 uppercase mb-1">Thermal Load</div>
+                    <div class="font-bold text-xl text-thermal-orange tracking-tight">72.4°C</div>
+                    <div class="mt-2 w-full bg-black/50 h-1 rounded-full overflow-hidden">
+                        <div class="bg-thermal-orange h-full w-[72%]"></div>
+                    </div>
+                </div>
+                
+                <div class="absolute -left-8 bottom-12 glass-hud rounded-lg p-3 w-48 border-white/10 hidden md:block">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="font-mono text-[9px] text-white/50 uppercase">Network Bandwidth</div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-neon-cyan animate-pulse"></div>
+                    </div>
+                    <div class="font-mono text-sm text-white">12.4 kbps <span class="text-white/30 text-xs">TX</span></div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══ TECHNICAL ARCHITECTURE (SCROLL REVEALS) ═══ -->
+    <section id="architecture" class="relative z-10 py-32 border-t border-white/5 bg-deep-lighter/30">
+        <div class="max-w-7xl mx-auto px-6">
+            
+            <div class="mb-20">
+                <h2 class="text-sm font-mono text-neon-cyan uppercase tracking-[0.2em] mb-4 reveal-sharp">System Architecture</h2>
+                <h3 class="text-3xl md:text-4xl font-bold tracking-tight reveal-sharp" style="transition-delay: 100ms;">Three-Pillar Edge Fusion</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Pillar 1 -->
+                <div class="glass-hud p-8 rounded-xl border-t-2 border-t-neon-cyan/50 reveal-sharp" style="transition-delay: 0ms;">
+                    <div class="font-mono text-4xl text-white/10 font-bold mb-4">01</div>
+                    <h4 class="text-lg font-bold mb-3 decode-text" data-text="Laser Seismology">_</h4>
+                    <p class="text-sm text-white/60 leading-relaxed font-light mb-6">
+                        Ground-based LDV arrays bypass atmospheric interference, measuring micro-vibrations via Doppler shift to detect tower fatigue and bolt looseness.
+                    </p>
+                    <div class="font-mono text-[10px] bg-black/40 p-3 rounded border border-white/5 text-neon-cyan/70">
+                        FFT_ANALYSIS: ACTIVE<br>
+                        DOMINANT_FREQ: 1.2Hz
+                    </div>
+                </div>
+
+                <!-- Pillar 2 -->
+                <div class="glass-hud p-8 rounded-xl border-t-2 border-t-thermal-orange/50 reveal-sharp" style="transition-delay: 150ms;">
+                    <div class="font-mono text-4xl text-white/10 font-bold mb-4">02</div>
+                    <h4 class="text-lg font-bold mb-3 decode-text" data-text="Thermal AI Fusion">_</h4>
+                    <p class="text-sm text-white/60 leading-relaxed font-light mb-6">
+                        Nacelle-mounted YOLOv11 thermal vision cross-references detections with SCADA load telemetry. Eliminates false positives by understanding operating context.
+                    </p>
+                    <div class="font-mono text-[10px] bg-black/40 p-3 rounded border border-white/5 text-thermal-orange/70">
+                        SCADA_LOAD: 85%<br>
+                        ANOMALY_CONF: 0.94
+                    </div>
+                </div>
+
+                <!-- Pillar 3 -->
+                <div class="glass-hud p-8 rounded-xl border-t-2 border-t-white/20 reveal-sharp" style="transition-delay: 300ms;">
+                    <div class="font-mono text-4xl text-white/10 font-bold mb-4">03</div>
+                    <h4 class="text-lg font-bold mb-3 decode-text" data-text="Ultrasonic Crawler">_</h4>
+                    <p class="text-sm text-white/60 leading-relaxed font-light mb-6">
+                        Vacuum-adhesion robotics navigate featureless fiberglass interiors using IMU odometry, mapping subsurface delamination directly to a 3D digital twin.
+                    </p>
+                    <div class="font-mono text-[10px] bg-black/40 p-3 rounded border border-white/5 text-white/60">
+                        IMU_DRIFT_COMP: ENABLED<br>
+                        DEFECTS_MAPPED: 3
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="relative z-10 border-t border-white/5 bg-deep py-10">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="font-mono text-[10px] text-white/40 uppercase tracking-widest">
+                © 2026 AGILE-EYE // DEEP-TECH INDUSTRIAL SAAS
+            </div>
+            <div class="font-mono text-[10px] text-neon-cyan uppercase tracking-widest flex gap-6">
+                <a href="#" class="hover:text-white transition-colors">Documentation</a>
+                <a href="#" class="hover:text-white transition-colors">API Status</a>
+                <a href="#" class="hover:text-white transition-colors">Secure Login</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <script>
+        // ── 1. Live Terminal Simulator ──
+        const terminalOutput = document.getElementById('terminal-output');
+        
+        const logs = [
+            '{"timestamp": 1713524, "module": "LDV_PROC", "status": "nominal", "fft_peak": 1.2}',
+            '{"timestamp": 1713525, "module": "SCADA_FUSION", "load": 85, "cat": "HIGH"}',
+            '> INFERENCE REQUESTED: YOLOv11 (FRAME_ID: 9842)',
+            '{"timestamp": 1713526, "module": "VISION", "detections": [], "latency_ms": 12}',
+            '> ALERT_DISPATCHER: COOLDOWN_ACTIVE (WAIT: 45s)',
+            '{"timestamp": 1713528, "module": "THERMAL", "gearbox_t": 72.4, "status": "nominal"}',
+            '> SYNCHRONIZING WITH DIGITAL TWIN...',
+            '{"timestamp": 1713530, "module": "CRAWLER", "pos_x": 12.4, "pos_y": 4.1}'
+        ];
+
+        let logIndex = 0;
+        function pushLog() {
+            const line = document.createElement('div');
+            line.className = 'mb-1 opacity-0 transition-opacity duration-300';
+            
+            // Color code JSON vs system logs
+            if (logs[logIndex].startsWith('{')) {
+                line.innerHTML = `<span class="text-white/30">[SYS]</span> <span class="text-neon-cyan">${logs[logIndex]}</span>`;
+            } else {
+                line.innerHTML = `<span class="text-thermal-orange">${logs[logIndex]}</span>`;
+            }
+
+            terminalOutput.appendChild(line);
+            
+            // Trigger fade in
+            requestAnimationFrame(() => {
+                line.classList.remove('opacity-0');
+            });
+
+            // Auto scroll
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+
+            // Keep only last 15 lines
+            if (terminalOutput.children.length > 15) {
+                terminalOutput.removeChild(terminalOutput.firstChild);
+            }
+
+            logIndex = (logIndex + 1) % logs.length;
+            
+            // Randomize next tick (between 400ms and 1500ms)
+            setTimeout(pushLog, Math.random() * 1100 + 400);
+        }
+        
+        // Start terminal after initial delay
+        setTimeout(pushLog, 1500);
+
+        // ── 2. Intersection Observer (Slide Reveal) ──
+        const revealElements = document.querySelectorAll('.reveal-sharp');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ── 3. Intersection Observer (Terminal Decode Text Effect) ──
+        const decodeElements = document.querySelectorAll('.decode-text');
+        
+        function decodeEffect(element) {
+            const finalString = element.getAttribute('data-text');
+            const chars = '!<>-_\\/[]{}—=+*^?#_';
+            let iterations = 0;
+            const maxIterations = 15;
+            
+            element.classList.add('active');
+            
+            const interval = setInterval(() => {
+                element.innerText = finalString.split('').map((letter, index) => {
+                    if(index < iterations) { return finalString[index]; }
+                    return chars[Math.floor(Math.random() * chars.length)];
+                }).join('');
+                
+                // Add blinking cursor to the end during animation
+                if (iterations < finalString.length) {
+                    element.innerHTML += '<span class="text-neon-cyan">_</span>';
+                }
+
+                if(iterations >= finalString.length) { 
+                    clearInterval(interval);
+                    element.innerHTML = finalString + '<span class="text-neon-cyan cursor-blink">_</span>';
+                }
+                
+                iterations += 1/3;
+            }, 30);
+        }
+
+        const decodeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Slight delay to sync with slide-in
+                    setTimeout(() => decodeEffect(entry.target), 200);
+                    decodeObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        decodeElements.forEach(el => decodeObserver.observe(el));
+
+    </script>
+</body>
+</html>
