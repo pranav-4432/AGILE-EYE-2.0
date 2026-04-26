@@ -118,12 +118,26 @@ python -m simulation.demo_runner
 ```
 This launches the edge pipeline with simulated SCADA and sensor data, producing live JSON alerts.
 
-### 3. Launch the Dashboard
-Open `dashboard/index.html` in your browser, or run:
+### 3. Launch the Dashboards
+
+AGILE-EYE 2.0 comes with two distinct UI experiences:
+
+**Option A: The Live Data App (Streamlit)**
+Runs the real-time Python/Plotly telemetry dashboard.
+```bash
+python -m streamlit run streamlit_app.py --server.port 8501
+```
+Then visit `http://localhost:8501`.
+
+**Option B: The Premium Landing Pages (HTML/JS)**
+Runs the high-end promotional landing pages featuring the Dogger Bank crossfade effects and Deep-Tech glassmorphism.
 ```bash
 python -m http.server 8080 --directory dashboard
 ```
-Then visit `http://localhost:8080`.
+Then visit:
+- **`http://localhost:8080/tech_scroll_hero.html`** (Deep-Tech Scrolling Background)
+- **`http://localhost:8080/hero.html`** (Dogger Bank Photo-Background)
+- **`http://localhost:8080/tech_hero.html`** (Deep-Tech Terminal/HUD Overlay)
 
 ---
 
