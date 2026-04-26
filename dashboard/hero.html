@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGILE-EYE 2.0 | Wind Turbine Health Monitor</title>
+    <meta name="description" content="Edge-computed, multi-modal wind turbine structural and mechanical health monitoring system.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ══════════════════════════════════════════════
+           RESET & BASE
+           ══════════════════════════════════════════════ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #fff;
+            background: #000814;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ══════════════════════════════════════════════
+           NAVIGATION — Transparent → Solid on Scroll
+           ══════════════════════════════════════════════ */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 0 48px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            background: transparent;
+            border-bottom: 1px solid transparent;
+        }
+        .nav.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 1px 30px rgba(0, 0, 0, 0.08);
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .nav-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 2px 12px rgba(0, 119, 182, 0.3);
+            transition: transform 0.3s ease;
+        }
+        .nav-brand:hover .nav-icon { transform: scale(1.05); }
+        .nav-logo-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #fff;
+            transition: color 0.5s ease;
+        }
+        .nav.scrolled .nav-logo-text { color: #001d3d; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 0.3px;
+            transition: color 0.4s ease;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 2px;
+            background: #00b4d8;
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a:hover { color: #fff; }
+        .nav.scrolled .nav-links a { color: rgba(0, 29, 61, 0.6); }
+        .nav.scrolled .nav-links a:hover { color: #001d3d; }
+
+        .nav-cta {
+            padding: 9px 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff !important;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.3px;
+            transition: all 0.3s ease;
+        }
+        .nav-cta:hover {
+            background: #0077b6;
+            border-color: #0077b6;
+            color: #fff !important;
+        }
+        .nav.scrolled .nav-cta {
+            background: #001d3d;
+            border-color: #001d3d;
+            color: #fff !important;
+        }
+        .nav.scrolled .nav-cta:hover {
+            background: #0077b6;
+            border-color: #0077b6;
+        }
+
+        /* ══════════════════════════════════════════════
+           HERO — Full-Screen Video Background
+           ══════════════════════════════════════════════ */
+        .hero-video-wrap {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .hero-video-wrap video {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        /* Dark overlay for text readability */
+        .hero-video-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0, 8, 20, 0.4) 0%,
+                rgba(0, 29, 61, 0.55) 50%,
+                rgba(0, 8, 20, 0.85) 100%
+            );
+            z-index: 1;
+        }
+        /* Animated gradient fallback if video fails */
+        .hero-video-fallback {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #001d3d 0%, #003566 30%, #0077b6 60%, #001d3d 100%);
+            background-size: 400% 400%;
+            animation: ocean-shift 12s ease infinite;
+        }
+        @keyframes ocean-shift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ══════════════════════════════════════════════
+           HERO — Content
+           ══════════════════════════════════════════════ */
+        .hero {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 15vh 24px 12vh;
+        }
+        .hero-eyebrow {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 700;
+            color: #00b4d8;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 5.2rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -2px;
+            max-width: 900px;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .hero h1 span {
+            background: linear-gradient(90deg, #00b4d8, #90e0ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-desc {
+            font-size: 1.15rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 600px;
+            line-height: 1.7;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(0, 119, 182, 0.35);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 119, 182, 0.5);
+        }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .hero-scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .hero-scroll-hint span {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .scroll-line {
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+            animation: scroll-pulse 2s ease-in-out infinite;
+        }
+        @keyframes scroll-pulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* ══════════════════════════════════════════════
+           CONTENT SECTIONS — Slide Over Video
+           ══════════════════════════════════════════════ */
+        .content-wrap {
+            position: relative;
+            z-index: 3;
+            background: #000814;
+        }
+
+        /* ── Stats Banner ── */
+        .stats-band {
+            background: linear-gradient(135deg, #001d3d, #003566);
+            padding: 80px 48px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .stat-item {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, #90e0ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 600;
+        }
+
+        /* ── Feature Cards ── */
+        .features {
+            padding: 120px 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .features-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        .features-header h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .features-header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.45);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 40px 32px;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            transform: translateY(40px);
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--card-accent, #0077b6), var(--card-accent-end, #00b4d8));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .feature-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+        }
+        .feature-card:nth-child(1) .feature-icon { background: rgba(0, 180, 216, 0.12); }
+        .feature-card:nth-child(1) { --card-accent: #0077b6; --card-accent-end: #00b4d8; }
+        .feature-card:nth-child(2) .feature-icon { background: rgba(255, 195, 0, 0.1); }
+        .feature-card:nth-child(2) { --card-accent: #ffc300; --card-accent-end: #ffd60a; }
+        .feature-card:nth-child(3) .feature-icon { background: rgba(6, 214, 160, 0.1); }
+        .feature-card:nth-child(3) { --card-accent: #06d6a0; --card-accent-end: #34d399; }
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        .feature-card p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.45);
+            line-height: 1.7;
+        }
+        .feature-tag {
+            display: inline-block;
+            margin-top: 20px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 100px;
+        }
+        .feature-card:nth-child(1) .feature-tag { background: rgba(0,180,216,0.1); color: #00b4d8; }
+        .feature-card:nth-child(2) .feature-tag { background: rgba(255,195,0,0.1); color: #ffc300; }
+        .feature-card:nth-child(3) .feature-tag { background: rgba(6,214,160,0.1); color: #06d6a0; }
+
+        /* ── CTA Section ── */
+        .cta-section {
+            padding: 120px 48px;
+            text-align: center;
+            background: linear-gradient(180deg, #000814, #001d3d);
+        }
+        .cta-section h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .cta-section p {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.45);
+            max-width: 500px;
+            margin: 0 auto 36px;
+            line-height: 1.7;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .cta-section .btn { opacity: 0; transform: translateY(30px); }
+
+        /* ── Footer ── */
+        .footer {
+            background: #001d3d;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 48px;
+            text-align: center;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.82rem;
+        }
+        .footer a { color: #00b4d8; text-decoration: none; }
+
+        /* ══════════════════════════════════════════════
+           ANIMATION CLASS
+           ══════════════════════════════════════════════ */
+        .revealed {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ══════════════════════════════════════════════
+           RESPONSIVE
+           ══════════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .nav { padding: 0 24px; }
+            .nav-links { display: none; }
+            .stats-band { grid-template-columns: repeat(2, 1fr); padding: 60px 24px; }
+            .features { padding: 80px 24px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .hero h1 { letter-spacing: -1px; }
+            .hero-actions { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ NAVIGATION ═══ -->
+    <nav class="nav" id="mainNav">
+        <a href="#" class="nav-brand">
+            <div class="nav-icon">⚡</div>
+            <span class="nav-logo-text">AGILE-EYE 2.0</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#pillars">Technology</a></li>
+            <li><a href="#stats">Performance</a></li>
+            <li><a href="#cta">Contact</a></li>
+            <li><a href="#" class="nav-cta">Launch Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- ═══ FIXED VIDEO BACKGROUND ═══ -->
+    <div class="hero-video-wrap" id="videoWrap">
+        <!-- Animated gradient fallback (always visible if video doesn't load) -->
+        <div class="hero-video-fallback"></div>
+        <!-- Replace src with your own video file or a CDN link -->
+        <video autoplay muted loop playsinline id="heroVideo">
+            <source src="https://cdn.coverr.co/videos/coverr-an-aerial-view-of-wind-turbines-2795/1080p.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- ═══ HERO SECTION ═══ -->
+    <section class="hero" id="hero">
+        <div class="hero-eyebrow" data-reveal data-delay="0">Edge-Computed Wind Turbine Intelligence</div>
+        <h1 data-reveal data-delay="150">Predictive Health<br>Monitoring at the <span>Edge</span></h1>
+        <p class="hero-desc" data-reveal data-delay="300">Multi-modal sensor fusion, AI-driven anomaly detection, and context-aware diagnostics — built for the world's most remote wind farms.</p>
+        <div class="hero-actions" data-reveal data-delay="450">
+            <a href="#pillars" class="btn btn-primary">Explore Technology →</a>
+            <a href="#stats" class="btn btn-ghost">View Performance</a>
+        </div>
+        <div class="hero-scroll-hint" data-reveal data-delay="700">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- ═══ CONTENT SLIDES OVER VIDEO ═══ -->
+    <div class="content-wrap">
+
+        <!-- ── Stats Band ── -->
+        <section class="stats-band" id="stats">
+            <div class="stat-item" data-reveal data-delay="0">
+                <div class="stat-number">3.6</div>
+                <div class="stat-label">GW Capacity Monitored</div>
+            </div>
+            <div class="stat-item" data-reveal data-delay="100">
+                <div class="stat-number">99.7%</div>
+                <div class="stat-label">Uptime Achieved</div>
+            </div>
+            <div class="stat-item" data-reveal data-delay="200">
+                <div class="stat-number">&lt;12KB</div>
+                <div class="stat-label">Alert Payload Size</div>
+            </div>
+            <div class="stat-item" data-reveal data-delay="300">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Sensing Pillars</div>
+            </div>
+        </section>
+
+        <!-- ── Three Pillars ── -->
+        <section class="features" id="pillars">
+            <div class="features-header">
+                <h2 data-reveal>Three Technical Pillars</h2>
+                <p data-reveal data-delay="100">A unified architecture addressing atmospheric interference, thermal false positives, and featureless blade interiors.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" data-reveal data-delay="0">
+                    <div class="feature-icon">📡</div>
+                    <h3>Laser Doppler Vibrometry</h3>
+                    <p>Ground-based laser shoots at the tower surface to measure micrometer-level vibrations via Doppler shift — cutting through fog, rain, and heat shimmer that blind cameras.</p>
+                    <span class="feature-tag">Pillar 1 — External</span>
+                </div>
+                <div class="feature-card" data-reveal data-delay="150">
+                    <div class="feature-icon">🌡️</div>
+                    <h3>SCADA-Fused Thermal AI</h3>
+                    <p>YOLOv11 + thermal cameras inside the nacelle, fused with SCADA load telemetry. The AI knows "hot at full load" is normal — only true anomalies trigger alerts.</p>
+                    <span class="feature-tag">Pillar 2 — Nacelle</span>
+                </div>
+                <div class="feature-card" data-reveal data-delay="300">
+                    <div class="feature-icon">🤖</div>
+                    <h3>Blade Crawler + Ultrasonics</h3>
+                    <p>Vacuum-adhesion robot crawls inside fiberglass blades using IMU odometry. Ultrasonic probes detect hidden delamination mapped to a 3D Digital Twin.</p>
+                    <span class="feature-tag">Pillar 3 — Internal</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── CTA ── -->
+        <section class="cta-section" id="cta">
+            <h2 data-reveal>From Reactive to Predictive</h2>
+            <p data-reveal data-delay="100">AGILE-EYE processes all inference at the edge on NVIDIA Jetson, transmitting only kilobyte-sized JSON alerts — solving the remote bandwidth problem.</p>
+            <a href="#" class="btn btn-primary" data-reveal data-delay="200">Open Live Dashboard →</a>
+        </section>
+
+        <!-- ── Footer ── -->
+        <footer class="footer">
+            <p>© 2026 AGILE-EYE 2.0 — Autonomous Grid-Integrated Lifecycle Evaluation &nbsp;·&nbsp; <a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Contact</a></p>
+        </footer>
+    </div>
+
+    <!-- ═══ JAVASCRIPT ═══ -->
+    <script>
+        // ── 1. Nav: Transparent → Solid on scroll ──
+        const nav = document.getElementById('mainNav');
+        const scrollThreshold = 100;
+
+        function handleNavScroll() {
+            if (window.scrollY > scrollThreshold) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        }
+        window.addEventListener('scroll', handleNavScroll, { passive: true });
+
+        // ── 2. Intersection Observer for Scroll-Triggered Reveals ──
+        const revealElements = document.querySelectorAll('[data-reveal]');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = parseInt(entry.target.dataset.delay || 0);
+                    setTimeout(() => {
+                        entry.target.classList.add('revealed');
+                    }, delay);
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ── 3. Video Fallback ──
+        const video = document.getElementById('heroVideo');
+        const fallback = document.querySelector('.hero-video-fallback');
+        if (video) {
+            video.addEventListener('loadeddata', () => {
+                fallback.style.opacity = '0';
+                fallback.style.transition = 'opacity 1s ease';
+            });
+            video.addEventListener('error', () => {
+                fallback.style.opacity = '1';
+            });
+        }
+
+        // ── 4. Parallax depth: fade video as user scrolls ──
+        const videoWrap = document.getElementById('videoWrap');
+        function handleParallax() {
+            const scrolled = window.scrollY;
+            const vh = window.innerHeight;
+            const opacity = Math.max(0, 1 - scrolled / (vh * 0.9));
+            videoWrap.style.opacity = opacity;
+        }
+        window.addEventListener('scroll', handleParallax, { passive: true });
+    </script>
+</body>
+</html>
