@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AGILE-EYE 2.0 — Edge-Computed Wind Turbine Health Monitoring Dashboard. Real-time structural, thermal, and vibrational analysis.">
+    <title>AGILE-EYE 2.0 | Turbine Health Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header" id="main-header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <div>
+                    <div class="logo-text">AGILE-EYE</div>
+                    <div class="logo-version">Edge Computing • v2.0</div>
+                </div>
+            </div>
+            <div class="status-badge" id="system-status">
+                <div class="status-dot"></div>
+                <span>SYSTEM ONLINE</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="site-info" id="site-info">WF-ALPHA-07 / WT-042</div>
+            <div class="clock" id="clock">--:--:--</div>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- Health Score Bar -->
+        <div class="health-bar" id="health-bar">
+            <div class="health-score">
+                <div class="health-score-value" id="health-score">100</div>
+                <div class="health-score-label">Health Score</div>
+            </div>
+            <div class="health-divider"></div>
+            <div class="health-metrics">
+                <div class="health-metric">
+                    <div class="health-metric-label">Wind Speed</div>
+                    <div class="health-metric-value" id="hm-wind">0.0 <span class="health-metric-unit">m/s</span></div>
+                </div>
+                <div class="health-metric">
+                    <div class="health-metric-label">Power Output</div>
+                    <div class="health-metric-value" id="hm-power">0 <span class="health-metric-unit">kW</span></div>
+                </div>
+                <div class="health-metric">
+                    <div class="health-metric-label">Rotor RPM</div>
+                    <div class="health-metric-value" id="hm-rpm">0.0</div>
+                </div>
+                <div class="health-metric">
+                    <div class="health-metric-label">Load Category</div>
+                    <div class="health-metric-value" id="hm-load">IDLE</div>
+                </div>
+                <div class="health-metric">
+                    <div class="health-metric-label">Detections</div>
+                    <div class="health-metric-value" id="hm-detections">0</div>
+                </div>
+                <div class="health-metric">
+                    <div class="health-metric-label">Alerts Sent</div>
+                    <div class="health-metric-value" id="hm-alerts">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+
+            <!-- 1. SCADA Telemetry -->
+            <div class="card span-2" id="card-scada">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">📡</span> SCADA Telemetry</div>
+                    <span class="card-badge badge-live">● LIVE</span>
+                </div>
+                <div class="gauge-grid" id="scada-gauges">
+                    <div class="gauge-item">
+                        <div class="gauge-label">Wind Speed</div>
+                        <div class="gauge-value" id="g-wind">0.0 <span class="gauge-unit">m/s</span></div>
+                        <div class="gauge-bar"><div class="gauge-bar-fill blue" id="gb-wind" style="width:0%"></div></div>
+                    </div>
+                    <div class="gauge-item">
+                        <div class="gauge-label">Power Output</div>
+                        <div class="gauge-value" id="g-power">0 <span class="gauge-unit">kW</span></div>
+                        <div class="gauge-bar"><div class="gauge-bar-fill green" id="gb-power" style="width:0%"></div></div>
+                    </div>
+                    <div class="gauge-item">
+                        <div class="gauge-label">Rotor RPM</div>
+                        <div class="gauge-value" id="g-rpm">0.0</div>
+                        <div class="gauge-bar"><div class="gauge-bar-fill purple" id="gb-rpm" style="width:0%"></div></div>
+                    </div>
+                    <div class="gauge-item">
+                        <div class="gauge-label">Vibration RMS</div>
+                        <div class="gauge-value" id="g-vib">0.0 <span class="gauge-unit">mm/s</span></div>
+                        <div class="gauge-bar"><div class="gauge-bar-fill warm" id="gb-vib" style="width:0%"></div></div>
+                    </div>
+                    <div class="gauge-item">
+                        <div class="gauge-label">Ambient Temp</div>
+                        <div class="gauge-value" id="g-ambient">0 <span class="gauge-unit">°C</span></div>
+                        <div class="gauge-bar"><div class="gauge-bar-fill blue" id="gb-ambient" style="width:0%"></div></div>
+                    </div>
+                    <div class="gauge-item">
+                        <div class="gauge-label">Pitch Angle</div>
+                        <div class="gauge-value" id="g-pitch">0 <span class="gauge-unit">°</span></div>
+                        <div class="gauge-bar"><div class="gauge-bar-fill purple" id="gb-pitch" style="width:0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Thermal View (Pillar 2) -->
+            <div class="card span-2" id="card-thermal">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">🌡️</span> Thermal Camera — Nacelle</div>
+                    <span class="card-badge badge-pillar">PILLAR 2</span>
+                </div>
+                <div class="thermal-display">
+                    <canvas class="thermal-canvas" id="thermal-canvas"></canvas>
+                </div>
+                <div class="temp-readouts">
+                    <div class="temp-item">
+                        <div class="temp-label">Gearbox</div>
+                        <div class="temp-value normal" id="t-gearbox">--°C</div>
+                    </div>
+                    <div class="temp-item">
+                        <div class="temp-label">Main Bearing</div>
+                        <div class="temp-value normal" id="t-bearing">--°C</div>
+                    </div>
+                    <div class="temp-item">
+                        <div class="temp-label">Generator</div>
+                        <div class="temp-value normal" id="t-generator">--°C</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. LDV Spectrum (Pillar 1) -->
+            <div class="card span-2" id="card-ldv">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">📊</span> LDV Frequency Spectrum — Tower</div>
+                    <span class="card-badge badge-pillar">PILLAR 1</span>
+                </div>
+                <canvas class="spectrum-canvas" id="ldv-canvas"></canvas>
+                <div class="ldv-stats">
+                    <div class="ldv-stat">
+                        <div class="ldv-stat-value" id="ldv-dominant">-- Hz</div>
+                        <div class="ldv-stat-label">Dominant Freq</div>
+                    </div>
+                    <div class="ldv-stat">
+                        <div class="ldv-stat-value" id="ldv-rms">-- mm/s</div>
+                        <div class="ldv-stat-label">RMS Velocity</div>
+                    </div>
+                    <div class="ldv-stat">
+                        <div class="ldv-stat-value" id="ldv-anomalies">0</div>
+                        <div class="ldv-stat-label">Anomalies</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Alert Feed -->
+            <div class="card span-2 span-row-2" id="card-alerts">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">🔔</span> Alert Feed</div>
+                    <span class="card-badge badge-live">● LIVE</span>
+                </div>
+                <div class="alert-feed" id="alert-feed">
+                    <div class="no-data">Waiting for alerts...</div>
+                </div>
+            </div>
+
+            <!-- 5. Blade Crawler (Pillar 3) -->
+            <div class="card span-2" id="card-crawler">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">🤖</span> Blade Crawler — UT Scan</div>
+                    <span class="card-badge badge-pillar">PILLAR 3</span>
+                </div>
+                <div class="crawler-viz" id="crawler-viz">
+                    <div class="blade-outline"></div>
+                    <div class="crawler-dot" id="crawler-dot" style="left:10%"></div>
+                </div>
+                <div class="crawler-stats">
+                    <div class="crawler-stat">
+                        <div class="crawler-stat-value" id="cw-coverage">--%</div>
+                        <div class="crawler-stat-label">Coverage</div>
+                    </div>
+                    <div class="crawler-stat">
+                        <div class="crawler-stat-value" id="cw-defects">--</div>
+                        <div class="crawler-stat-label">Defects</div>
+                    </div>
+                    <div class="crawler-stat">
+                        <div class="crawler-stat-value" id="cw-health">--</div>
+                        <div class="crawler-stat-label">Assessment</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. YOLO Detections -->
+            <div class="card span-2" id="card-detections">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">🎯</span> YOLOv11 Detections</div>
+                    <span class="card-badge badge-live">● LIVE</span>
+                </div>
+                <div class="detection-list" id="detection-list">
+                    <div class="no-data">No anomalies detected</div>
+                </div>
+            </div>
+
+            <!-- 7. Health Trend Chart -->
+            <div class="card span-2" id="card-health-trend">
+                <div class="card-header">
+                    <div class="card-title"><span class="card-title-icon">📈</span> Health Score Trend</div>
+                </div>
+                <div class="chart-container">
+                    <canvas class="chart-canvas" id="health-chart"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+# ============================================================
+# AGILE-EYE 2.0 — System Configuration
+# ============================================================
+
+system:
+  name: "AGILE-EYE 2.0"
+  version: "2.0.0"
+  edge_device: "NVIDIA Jetson Orin"
+  site_id: "WF-ALPHA-07"
+  turbine_id: "WT-042"
+
+# --- Sensor Acquisition ---
+sensors:
+  thermal_camera:
+    resolution: [640, 480]
+    fps: 15
+    source: 0  # camera index or RTSP URL
+    temperature_range: [0, 150]  # °C
+  optical_camera:
+    resolution: [1920, 1080]
+    fps: 30
+    source: 1
+  ldv:
+    sample_rate: 10000  # Hz
+    frequency_range: [0.1, 500]  # Hz
+    measurement_range: 0.001  # mm/s sensitivity
+
+# --- YOLOv11 Inference ---
+inference:
+  model_path: "models/yolov11_turbine.yaml"
+  confidence_threshold: 0.65
+  iou_threshold: 0.45
+  classes:
+    - crack
+    - oil_leak
+    - surface_anomaly
+    - corrosion
+    - debris
+  input_size: 640
+  device: "cuda:0"  # or "cpu" for non-GPU
+
+# --- SCADA Data Fusion ---
+scada:
+  polling_interval: 1.0  # seconds
+  data_source: "simulation"  # "simulation" | "opcua" | "modbus"
+  opcua_endpoint: "opc.tcp://localhost:4840"
+  
+  # Context-aware thresholds
+  thresholds:
+    bearing_temp:
+      low_load: 55    # °C — alert above this at low load
+      mid_load: 75    # °C — alert above this at mid load
+      high_load: 90   # °C — alert above this at high load
+    gearbox_temp:
+      low_load: 50
+      mid_load: 70
+      high_load: 85
+    vibration_rms:
+      normal: 2.5     # mm/s
+      warning: 5.0
+      critical: 8.0
+
+# --- Alert Dispatcher ---
+alerts:
+  protocol: "http"  # "mqtt" | "http" | "both"
+  mqtt:
+    broker: "mqtt.example.com"
+    port: 1883
+    topic: "agile-eye/alerts"
+  http:
+    endpoint: "http://localhost:5000/api/alerts"
+  cooldown_seconds: 30  # min time between repeated alerts
+  include_snapshot: true
+  snapshot_quality: 50  # JPEG quality (0-100)
+
+# --- Crawler (Pillar 3) ---
+crawler:
+  navigation_mode: "imu_odometry"  # No SLAM for featureless interiors
+  ut_probe:
+    frequency: 5.0  # MHz
+    thickness_range: [2, 50]  # mm
+    delamination_threshold: 0.3  # dB loss
+  speed: 0.1  # m/s
+
+# --- Dashboard ---
+dashboard:
+  host: "0.0.0.0"
+  port: 5000
+  refresh_rate: 1000  # ms

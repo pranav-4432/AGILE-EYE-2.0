@@ -1,0 +1,44 @@
+# YOLOv11 Model Configuration for Wind Turbine Anomaly Detection
+# ================================================================
+# Custom training config for the AGILE-EYE turbine inspection model.
+# Based on YOLOv11n (nano) for edge deployment on NVIDIA Jetson Orin.
+
+# Dataset
+path: ../datasets/turbine_anomalies
+train: images/train
+val: images/val
+test: images/test
+
+# Classes
+nc: 5
+names:
+  0: crack
+  1: oil_leak
+  2: surface_anomaly
+  3: corrosion
+  4: debris
+
+# Model architecture (YOLOv11n - optimized for edge)
+# Backbone: CSPDarknet with C3k2 blocks
+# Neck: SPPF + FPN
+# Head: Decoupled detection head
+
+# Training hyperparameters (for reference)
+# epochs: 300
+# batch: 16
+# imgsz: 640
+# optimizer: AdamW
+# lr0: 0.001
+# lrf: 0.01
+# warmup_epochs: 3
+# augmentation:
+#   mosaic: 1.0
+#   mixup: 0.1
+#   hsv_h: 0.015
+#   hsv_s: 0.7
+#   hsv_v: 0.4
+#   flipud: 0.5
+#   fliplr: 0.5
+
+# Export settings for TensorRT deployment:
+# yolo export model=best.pt format=engine device=0 half=True imgsz=640
