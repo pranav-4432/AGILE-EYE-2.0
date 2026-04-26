@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGILE-EYE 2.0 | Intelligent Edge Monitoring</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'neon-cyan': '#00F0FF',
+                        'thermal-orange': '#FF5A00',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* ── FIXED BACKGROUND SYSTEM (Dogger Bank Style Crossfade) ── */
+        .fixed-bg-container {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            background-color: #0B0F19;
+        }
+        
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .bg-layer.active {
+            opacity: 1;
+        }
+
+        /* Dark overlay & tech grid so UI is always readable */
+        .fixed-bg-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(11, 15, 25, 0.6) 0%,
+                rgba(11, 15, 25, 0.85) 50%,
+                rgba(11, 15, 25, 0.95) 100%
+            );
+            z-index: 10;
+        }
+        .fixed-bg-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 11;
+        }
+
+        /* ── GLASSMORPHISM UI (Deep-Tech Style) ── */
+        .glass-hud {
+            background: rgba(11, 15, 25, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .glow-cyan { border-left: 2px solid rgba(0, 240, 255, 0.3); }
+        .glow-cyan:hover { 
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.15), inset 0 0 20px rgba(0, 240, 255, 0.05); 
+            border-left-color: rgba(0, 240, 255, 0.8); 
+            transform: translateX(5px);
+        }
+
+        .glow-orange { border-left: 2px solid rgba(255, 90, 0, 0.3); }
+        .glow-orange:hover { 
+            box-shadow: 0 0 40px rgba(255, 90, 0, 0.15), inset 0 0 20px rgba(255, 90, 0, 0.05); 
+            border-left-color: rgba(255, 90, 0, 0.8);
+            transform: translateX(5px);
+        }
+
+        /* ── REVEAL ANIMATIONS ── */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-stagger-1 { transition-delay: 100ms; }
+        .reveal-stagger-2 { transition-delay: 200ms; }
+        .reveal-stagger-3 { transition-delay: 300ms; }
+
+        /* ── LAYOUT ── */
+        .section-panel {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 0;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neon-cyan selection:text-[#0B0F19]">
+
+    <!-- ═══ FIXED CROSSFADING BACKGROUNDS ═══ -->
+    <div class="fixed-bg-container">
+        <!-- Hero BG -->
+        <div class="bg-layer active" id="bg-hero" style="background-image: url('hero-bg.png');"></div>
+        <!-- Section 1 BG (Laser) -->
+        <div class="bg-layer" id="bg-sec1" style="background-image: url('https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?q=80&w=2000&auto=format&fit=crop');"></div>
+        <!-- Section 2 BG (Nacelle) -->
+        <div class="bg-layer" id="bg-sec2" style="background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2000&auto=format&fit=crop');"></div>
+        <!-- Section 3 BG (Crawler) -->
+        <div class="bg-layer" id="bg-sec3" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2000&auto=format&fit=crop');"></div>
+    </div>
+
+    <!-- ═══ NAVIGATION ═══ -->
+    <nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-[#0B0F19]/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center">
+                    <span class="text-neon-cyan font-mono font-bold text-sm">AE</span>
+                </div>
+                <span class="font-bold tracking-tight text-white/90">AGILE-EYE<span class="text-neon-cyan">_</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 font-mono text-xs font-medium text-white/50 uppercase tracking-widest">
+                <a href="#sec1" class="hover:text-neon-cyan transition-colors">Ext. Laser</a>
+                <a href="#sec2" class="hover:text-neon-cyan transition-colors">Int. Nacelle</a>
+                <a href="#sec3" class="hover:text-neon-cyan transition-colors">Blade Crawler</a>
+            </div>
+            <button class="font-mono text-xs font-bold text-[#0B0F19] bg-neon-cyan px-4 py-2 rounded hover:bg-white transition-colors">
+                SYS_STATUS
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══ FOREGROUND SCROLLING CONTENT ═══ -->
+    <main class="relative z-10">
+        
+        <!-- HERO SECTION -->
+        <section class="section-panel" data-bg="bg-hero">
+            <div class="max-w-7xl mx-auto px-6 w-full">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 mb-8 reveal-up">
+                        <div class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></div>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-neon-cyan">Edge Deployment: Active</span>
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter leading-[1.1] mb-6 reveal-up reveal-stagger-1">
+                        Predictive AI for <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-blue-500">
+                            Harsh Environments.
+                        </span>
+                    </h1>
+                    
+                    <p class="text-xl text-white/60 font-light mb-10 leading-relaxed reveal-up reveal-stagger-2">
+                        Scroll to explore the multi-modal architecture. The system automatically adapts its visual context as you traverse through the external structure, the internal nacelle, and the blade interior.
+                    </p>
+
+                    <div class="font-mono text-sm reveal-up reveal-stagger-3">
+                        <a href="#sec1" class="inline-block bg-white/5 border border-white/10 hover:border-neon-cyan/50 text-white px-8 py-4 rounded transition-colors">
+                            Initiate Sequence ↓
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: EXTERNAL LASER -->
+        <section id="sec1" class="section-panel" data-bg="bg-sec1">
+            <div class="max-w-7xl mx-auto px-6 w-full grid md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1 glass-hud glow-cyan p-8 md:p-12 rounded-2xl reveal-up reveal-stagger-1">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="font-mono text-[10px] text-neon-cyan uppercase tracking-widest">Pillar 01 // External</div>
+                        <div class="text-white/30 font-mono text-xs">SYS.LDV.ACTIVE</div>
+                    </div>
+                    
+                    <div class="font-mono text-xs text-white/50 bg-black/40 p-4 rounded-lg border border-white/5 mb-8">
+                        > INITIATING LASER DOPPLER VIBROMETRY<br>
+                        > CALIBRATING TARGET: TOWER SURFACE<br>
+                        > STATUS: <span class="text-neon-cyan">PENETRATING FOG/SHIMMER</span><br>
+                        > FFT_DOMINANT_FREQ: 1.25Hz
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6 border-t border-white/10 pt-6">
+                        <div>
+                            <div class="text-xs text-white/40 uppercase mb-1 font-mono">RMS Velocity</div>
+                            <div class="text-2xl font-bold font-mono">0.41 <span class="text-sm text-white/40">mm/s</span></div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40 uppercase mb-1 font-mono">Signal Quality</div>
+                            <div class="text-2xl font-bold font-mono text-neon-cyan">98.2%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-1 md:order-2 md:pl-12">
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6 reveal-up">Laser Seismology</h2>
+                    <p class="text-lg text-white/60 leading-relaxed reveal-up reveal-stagger-1">
+                        Ground-based LDV arrays bypass atmospheric interference. By measuring micro-vibrations via Doppler shift, the edge node detects tower fatigue and bolt looseness without relying on flawed long-distance optics.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: INTERNAL NACELLE -->
+        <section id="sec2" class="section-panel" data-bg="bg-sec2">
+            <div class="max-w-7xl mx-auto px-6 w-full grid md:grid-cols-2 gap-12 items-center">
+                <div class="md:pr-12">
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6 reveal-up">SCADA-Fused Thermal AI</h2>
+                    <p class="text-lg text-white/60 leading-relaxed reveal-up reveal-stagger-1">
+                        Nacelle-mounted YOLOv11 thermal vision cross-references AI detections with SCADA load telemetry. The system learns operating context—eliminating false positives by understanding that "hot" is normal at full load.
+                    </p>
+                </div>
+                
+                <div class="glass-hud glow-orange p-8 md:p-12 rounded-2xl reveal-up reveal-stagger-1">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="font-mono text-[10px] text-thermal-orange uppercase tracking-widest">Pillar 02 // Nacelle</div>
+                        <div class="text-white/30 font-mono text-xs">SYS.THERM.ACTIVE</div>
+                    </div>
+                    
+                    <div class="font-mono text-xs text-white/50 bg-black/40 p-4 rounded-lg border border-white/5 mb-8">
+                        > LOAD SCADA CONTEXT: 85% RATED POWER<br>
+                        > INFERENCE: YOLOv11 TENSORRT ENGINE<br>
+                        > STATUS: <span class="text-thermal-orange">EVALUATING THERMAL GRADIENTS</span><br>
+                        > ANOMALY_CONFIDENCE: 0.02 (NOMINAL)
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6 border-t border-white/10 pt-6">
+                        <div>
+                            <div class="text-xs text-white/40 uppercase mb-1 font-mono">Gearbox Temp</div>
+                            <div class="text-2xl font-bold font-mono">72.4°C</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40 uppercase mb-1 font-mono">Load State</div>
+                            <div class="text-2xl font-bold font-mono text-thermal-orange">HIGH</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: BLADE CRAWLER -->
+        <section id="sec3" class="section-panel" data-bg="bg-sec3">
+            <div class="max-w-7xl mx-auto px-6 w-full grid md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1 glass-hud p-8 md:p-12 rounded-2xl border-l-2 border-white/20 hover:border-white/50 reveal-up reveal-stagger-1">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="font-mono text-[10px] text-white/60 uppercase tracking-widest">Pillar 03 // Internal</div>
+                        <div class="text-white/30 font-mono text-xs">SYS.CRWL.ACTIVE</div>
+                    </div>
+                    
+                    <div class="font-mono text-xs text-white/50 bg-black/40 p-4 rounded-lg border border-white/5 mb-8">
+                        > VACUUM ADHESION ENGAGED<br>
+                        > IMU ODOMETRY SYNCING...<br>
+                        > ULTRASONIC PULSE: <span class="text-white">SCANNING FOR DELAMINATION</span><br>
+                        > DEFECTS MAPPED TO DIGITAL TWIN: 3
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6 border-t border-white/10 pt-6">
+                        <div>
+                            <div class="text-xs text-white/40 uppercase mb-1 font-mono">Coverage</div>
+                            <div class="text-2xl font-bold font-mono">94%</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40 uppercase mb-1 font-mono">UT Readings</div>
+                            <div class="text-2xl font-bold font-mono">1,402</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-1 md:order-2 md:pl-12">
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6 reveal-up">Ultrasonic Crawler</h2>
+                    <p class="text-lg text-white/60 leading-relaxed reveal-up reveal-stagger-1">
+                        Robotics navigate featureless fiberglass interiors using IMU odometry. Ultrasonic probes detect hidden delamination below the surface, mapping coordinates directly to the turbine's 3D digital twin.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA FOOTER -->
+        <footer class="py-24 border-t border-white/5">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <h2 class="text-3xl font-bold mb-6 reveal-up">Deploy Intelligent Monitoring</h2>
+                <p class="text-white/50 mb-10 reveal-up reveal-stagger-1">AGILE-EYE processes all inference locally on NVIDIA Jetson hardware, transmitting only kilobyte-sized JSON alerts to solve remote bandwidth constraints.</p>
+                <div class="reveal-up reveal-stagger-2">
+                    <button class="font-mono text-sm font-bold text-[#0B0F19] bg-neon-cyan px-8 py-4 rounded hover:bg-white transition-colors">
+                        REQUEST ACCESS
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <script>
+        // ── 1. Scroll-Linked Background Crossfade ──
+        // We use Intersection Observer on the section panels.
+        // When a section comes into view, we grab its 'data-bg' attribute and fade in that background layer.
+        
+        const sections = document.querySelectorAll('.section-panel');
+        const bgLayers = document.querySelectorAll('.bg-layer');
+
+        const bgObserverOptions = {
+            root: null,
+            rootMargin: '-30% 0px -30% 0px', // Trigger when section is squarely in the middle of the screen
+            threshold: 0
+        };
+
+        const bgObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const targetBgId = entry.target.getAttribute('data-bg');
+                    
+                    // Remove active from all
+                    bgLayers.forEach(layer => layer.classList.remove('active'));
+                    
+                    // Add active to target
+                    const targetBg = document.getElementById(targetBgId);
+                    if (targetBg) {
+                        targetBg.classList.add('active');
+                    }
+                }
+            });
+        }, bgObserverOptions);
+
+        sections.forEach(sec => bgObserver.observe(sec));
+
+
+        // ── 2. Element Reveal Animations ──
+        const revealElements = document.querySelectorAll('.reveal-up');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Optional: unobserve if you only want it to animate once
+                    // revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        
+        revealElements.forEach(el => revealObserver.observe(el));
+    </script>
+</body>
+</html>
